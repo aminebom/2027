@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>فيلمنا الصغير ✨ 2027</title>
+<style>
+:root{--rose:#ff4d8d;--gold:#ffd166;--text:#fff7fb;--line:rgba(255,255,255,.16);--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;color:var(--text);background:radial-gradient(circle at 50% 30%,#190927,#070511 75%)}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#fx{z-index:1}#top{z-index:5}
+body::before,body::after{content:"";position:fixed;left:0;right:0;height:3vh;background:#000;z-index:4;pointer-events:none;animation:bars 1.6s var(--ease) both}
+body::before{top:0}body::after{bottom:0}
+@keyframes bars{from{height:50vh}}
+.scene{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:16px;padding:5vh 20px;overflow-y:auto;text-align:center;opacity:0;visibility:hidden;transform:scale(1.04);transition:opacity .8s var(--ease),transform 1.2s var(--ease),visibility .8s}
+.scene.active{opacity:1;visibility:visible;transform:none}
+.tag{padding:6px 14px;border-radius:99px;border:1px solid rgba(255,209,102,.35);background:rgba(255,209,102,.12);color:var(--gold);font-size:13px}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.5}
+p{line-height:1.95}
+.btn{font-family:inherit;font-size:16px;font-weight:700;border:1px solid rgba(255,209,102,.45);background:linear-gradient(135deg,var(--rose),var(--gold));color:#160918;padding:14px 30px;border-radius:99px;cursor:pointer;box-shadow:0 12px 35px rgba(255,77,141,.35);transition:transform .25s var(--ease)}
+.btn:hover{transform:translateY(-2px) scale(1.03)}.btn:active{transform:scale(.95)}
+.btn.ghost{background:rgba(255,255,255,.08);color:var(--text);border-color:var(--line);box-shadow:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.glass{background:rgba(255,255,255,.08);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:28px;padding:30px 26px;box-shadow:0 26px 65px rgba(0,0,0,.45);display:grid;gap:14px;justify-items:center}
+#queen .glass{width:min(460px,100%);align-self:flex-start;margin-inline-start:6vw;opacity:0;transform:translateX(40px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+#queen .glass.show{opacity:1;transform:none}
+h2{color:var(--gold);font-size:clamp(22px,3vw,30px)}
+#queenText{min-height:8em}
+.book{position:relative;width:min(760px,94vw);height:min(470px,66vh);perspective:1800px;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;text-align:start}
+.page{position:absolute;inset:0;display:grid;grid-template-columns:1.05fr .95fr;overflow:hidden;border-radius:22px;background:#fff8f2;box-shadow:0 25px 65px rgba(0,0,0,.55)}
+.leaf{z-index:2;transform-origin:right center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.photo{overflow:hidden;background:linear-gradient(135deg,#4a1942,#1b0f21);min-height:0}
+.photo img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.words{padding:26px;display:flex;flex-direction:column;justify-content:center;gap:10px;color:#4a2d40;background:linear-gradient(160deg,#fffaf6,#f7e9ef);overflow:auto}
+.words span{font-size:12px;font-weight:700;color:#a64d79}
+h3{font-size:clamp(20px,2.8vw,28px);color:#2f1227}
+.finale{width:min(680px,100%)}
+.finale h1{background:linear-gradient(90deg,var(--gold),#ff8fb8,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(max-width:760px){
+#queen{justify-content:flex-end}
+#queen .glass{align-self:center;margin:0;padding:20px 18px}
+.book{height:68vh}
+.page{grid-template-columns:1fr;grid-template-rows:52% 48%}
+.words{padding:16px;gap:6px}
+}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<canvas id="top"></canvas>
+
+<section class="scene active" id="intro">
+  <span class="tag">عرض خاص • 2027</span>
+  <h1>اضغطي لتبدأ القصة</h1>
+  <p style="max-width:420px;color:#d9c5d3">هذا ليس موقعاً عادياً… بل فيلم صغير صُنع ليكون لكِ وحدك.</p>
+  <button class="btn" id="start">ابدئي الآن ✨</button>
+</section>
+
+<section class="scene" id="queen">
+  <div class="glass" id="card">
+    <span class="tag">إلى ملكتي 👑</span>
+    <h2>كل تفصيلة فيكِ تستحق تاجاً</h2>
+    <p id="queenText"></p>
+    <button class="btn" id="openBook">افتحي كتاب ذكرياتنا 📖</button>
+  </div>
+</section>
+
+<section class="scene" id="bookScene">
+  <span class="tag">قلّبي الصفحات كيفما تريدين</span>
+  <div class="book" id="book">
+    <article class="page" id="page">
+      <div class="photo"><img alt="ذكرياتنا" draggable="false" onerror="this.style.visibility='hidden'" onload="this.style.visibility=''"></div>
+      <div class="words"><span></span><h3></h3><p></p></div>
+    </article>
+  </div>
+  <div class="row">
+    <button class="btn ghost" id="prev">السابقة</button>
+    <button class="btn" id="next">التالية</button>
+  </div>
+</section>
+
+<section class="scene" id="finale">
+  <div class="glass finale">
+    <span class="tag">✨ 2027 ✨</span>
+    <h1>سنة جديدة سعيدة 2027 يا أجمل من في حياتي</h1>
+    <p>أتمنى أن يكون عامكِ الجديد هادئاً على قلبكِ، مليئاً بالنجاح، بالضحكات التي لا تنطفئ، وباللحظات التي تبقى في الذاكرة إلى الأبد. شكراً لوجودكِ، ولأنكِ تجعلين كل يوم عادي يبدو كأنه مشهد من فيلم جميل.</p>
+    <div class="row">
+      <button class="btn" id="party">أطلقي الألعاب النارية 🎆</button>
+      <button class="btn ghost" id="replay">إعادة الفيلم</button>
+    </div>
+  </div>
+</section>
+
+<script>
+// ===== صورك وعباراتك (عدّل هنا) =====
+const U = id => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1000&q=80`;
+const pages = [
+  ["أول ذكرى لا تُنسى", "من هنا بدأت الحكاية... لحظة بسيطة لكنها بقيت في قلبي كأنها حدثت البارحة.", U("1518199266791-5375a83190b7")],
+  ["ضحكتك التي تغيّر الجو", "أكثر ما أحبه في صورنا هو ذلك الهدوء الذي يظهر في عيني عندما تكونين قريبة.", U("1522673607200-164d1b6ce486")],
+  ["تفاصيلنا الصغيرة", "ليست الأماكن هي التي تصنع الذكرى، بل أنتِ... في كل مكان نكون فيه يصبح أجمل.", U("1516589178581-6cd7833ae3b2")],
+  ["وعدي للعام الجديد", "أن أبقى سندكِ، أن أسمعكِ دائماً، وأن أضيف إلى كتابنا صفحات أجمل في 2027.", U("1494774157365-9e04c6720e47")]
+];
+pages.forEach(p => new Image().src = p[2]);
+
+const $ = id => document.getElementById(id);
+const fx = $("fx").getContext("2d"), top_ = $("top").getContext("2d");
+const COLORS = ["#ff4d8d", "#ffd166", "#ff8fb8", "#ffffff", "#c77dff"];
+// توهج مرسوم مسبقاً: أخف بكثير من shadowBlur
+const glow = COLORS.map(c => {
+  const s = document.createElement("canvas"), g = s.getContext("2d");
+  s.width = s.height = 32;
+  const r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  r.addColorStop(0, c); r.addColorStop(.25, c); r.addColorStop(.4, c + "55"); r.addColorStop(1, c + "00");
+  g.fillStyle = r; g.fillRect(0, 0, 32, 32);
+  return s;
+});
+const dot = (g, c, x, y, size, a) => { g.globalAlpha = a; g.drawImage(glow[c], x - size / 2, y - size / 2, size, size); };
+const rnd = Math.random;
+
+let W, H, stars, scene = "intro", timers = [], typing;
+const heart = { x: 0, y: 0, s: 1, a: 0 };
+const parts = Array.from({ length: innerWidth < 760 ? 280 : 480 }, (_, i) => {
+  const t = rnd() * Math.PI * 2, k = i % 3 ? 1 : Math.sqrt(rnd());
+  return {
+    tx: 16 * Math.sin(t) ** 3 * k,
+    ty: -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * k,
+    x: 0, y: 0, c: i % 3, size: 6 + rnd() * 9, ph: rnd() * 6.28, speed: .045 + rnd() * .06
+  };
+});
+let sparks = [], rings = [];
+
+function resize() {
+  W = innerWidth; H = innerHeight;
+  const d = Math.min(devicePixelRatio || 1, 2);
+  for (const g of [fx, top_]) { g.canvas.width = W * d; g.canvas.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); }
+  stars = Array.from({ length: 60 }, () => ({ x: rnd() * W, y: rnd() * H, v: .1 + rnd() * .25, size: 3 + rnd() * 5 }));
+}
+addEventListener("resize", resize); resize();
+
+function burst(x, y, n) {
+  for (let i = 0; i < n; i++) {
+    const a = rnd() * 6.28, v = 1 + rnd() * 4.5;
+    sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c: i % 5, size: 7 + rnd() * 9 });
+  }
+  if (sparks.length > 450) sparks.splice(0, sparks.length - 450);
+}
+addEventListener("pointerdown", e => { burst(e.clientX, e.clientY, 16); rings.push({ x: e.clientX, y: e.clientY, t: 0 }); });
+
+// مكان القلب حسب المشهد وحجم الشاشة
+let split = false;
+function heartTarget() {
+  const m = W <= 760, base = Math.min(W, H);
+  if (scene === "queen" && split) return m ? [W / 2, H * .22, Math.min(W / 42, H / 90), 1] : [W * .27, H / 2, Math.min(W / 80, H / 42), 1];
+  if (scene === "queen") return [W / 2, H / 2, base / 40, 1];
+  if (scene === "bookScene") return [W / 2, H / 2, base / 34, .18];
+  if (scene === "finale") return [W / 2, H / 2, base / 34, .35];
+  return [W / 2, H / 2, base / 60, 0];
+}
+
+let last = performance.now();
+function render(now) {
+  const dt = Math.min((now - last) / 16.67, 3), time = now / 1000; last = now;
+  const ease = k => 1 - (1 - k) ** dt;
+  fx.clearRect(0, 0, W, H); top_.clearRect(0, 0, W, H);
+  fx.globalCompositeOperation = top_.globalCompositeOperation = "lighter";
+  for (const s of stars) {
+    s.y -= s.v * dt; if (s.y < -5) s.y = H + 5;
+    dot(fx, 3, s.x, s.y, s.size, .25);
+  }
+  const [x, y, sc, a] = heartTarget();
+  heart.x += (x - heart.x) * ease(.05); heart.y += (y - heart.y) * ease(.05);
+  heart.s += (sc - heart.s) * ease(.05); heart.a += (a - heart.a) * ease(.06);
+  if (heart.a > .01) {
+    const beat = 1 + .045 * Math.max(0, Math.sin(time * 4.5)) ** 3;
+    for (const p of parts) {
+      p.x += (heart.x + p.tx * heart.s * beat - p.x) * ease(p.speed);
+      p.y += (heart.y + p.ty * heart.s * beat - p.y) * ease(p.speed);
+      dot(fx, p.c, p.x, p.y, p.size, heart.a * (.55 + .35 * Math.sin(time * 2.5 + p.ph)));
+    }
+  }
+  sparks = sparks.filter(s => s.life > 0);
+  for (const s of sparks) {
+    s.x += s.vx * dt; s.y += s.vy * dt; s.vy += .05 * dt; s.vx *= .985 ** dt; s.life -= .022 * dt;
+    dot(top_, s.c, s.x, s.y, s.size, Math.max(0, s.life));
+  }
+  rings = rings.filter(r => r.t < 1);
+  for (const r of rings) {
+    r.t += .035 * dt;
+    top_.globalAlpha = Math.max(0, 1 - r.t) * .7; top_.strokeStyle = "#ffd166"; top_.lineWidth = 2;
+    top_.beginPath(); top_.arc(r.x, r.y, 6 + 44 * (1 - (1 - Math.min(r.t, 1)) ** 3), 0, 6.29); top_.stroke();
+  }
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+
+function show(id) {
+  scene = id;
+  document.querySelectorAll(".scene").forEach(s => { s.classList.toggle("active", s.id === id); s.inert = s.id !== id; });
+}
+show("intro");
+
+function fireworks(n) {
+  for (let i = 0; i < n; i++) timers.push(setTimeout(() => burst(W * (.15 + rnd() * .7), H * (.15 + rnd() * .45), 70), i * 220));
+}
+
+$("start").onclick = () => {
+  split = false;
+  Object.assign(heart, { x: W / 2, y: H / 2, s: 1, a: 0 });
+  parts.forEach(p => { p.x = rnd() * W; p.y = rnd() * H; });
+  $("card").classList.remove("show"); $("queenText").textContent = "";
+  show("queen");
+  timers.push(setTimeout(() => {
+    split = true; $("card").classList.add("show");
+    const chars = Array.from("أنتِ لستِ مجرد شخص في حياتي، أنتِ الملكة التي تستحق أن تُعامل دائماً بلطف، باحترام، وبحب يليق بقلبها. كل يوم معكِ هو هدية، وهذه القصة الصغيرة لكِ وحدك.");
+    let i = 0;
+    typing = setInterval(() => { $("queenText").textContent = chars.slice(0, ++i).join(""); if (i >= chars.length) clearInterval(typing); }, 30);
+  }, 2400));
+};
+
+// ===== الكتاب: تقليب ثلاثي الأبعاد =====
+let current = 0, flipping = false;
+function fill(el, i) {
+  const [title, text, src] = pages[i];
+  el.querySelector("img").src = src;
+  el.querySelector("span").textContent = `صفحة ${i + 1} من ${pages.length}`;
+  el.querySelector("h3").textContent = title;
+  el.querySelector("p").textContent = text;
+}
+function turn(dir) {
+  if (flipping || scene !== "bookScene") return;
+  const to = current + dir;
+  if (to < 0) return;
+  if (to >= pages.length) { clearInterval(typing); show("finale"); fireworks(4); return; }
+  flipping = true;
+  const page = $("page"), leaf = page.cloneNode(true);
+  leaf.removeAttribute("id"); leaf.classList.add("leaf");
+  if (dir > 0) fill(page, to); else fill(leaf, to); // التالية: تُرفع الورقة القديمة، السابقة: تعود الورقة
+  $("book").append(leaf);
+  const flat = { transform: "rotateY(0deg)", filter: "brightness(1)" };
+  const lifted = { transform: "rotateY(95deg)", filter: "brightness(.55)" };
+  const anim = leaf.animate(dir > 0 ? [flat, lifted] : [lifted, flat], { duration: 750, easing: "cubic-bezier(.45,.05,.25,1)", fill: "forwards" });
+  anim.onfinish = () => { current = to; fill(page, current); leaf.remove(); flipping = false; };
+}
+$("openBook").onclick = () => { clearInterval(typing); current = 0; fill($("page"), 0); show("bookScene"); };
+$("next").onclick = () => turn(1);
+$("prev").onclick = () => turn(-1);
+
+// السحب بالاتجاه العربي: إلى اليمين = التالية
+let startX = null;
+$("book").onpointerdown = e => { startX = e.clientX; $("book").setPointerCapture(e.pointerId); };
+$("book").onpointerup = e => {
+  if (startX !== null && Math.abs(e.clientX - startX) > 45) turn(e.clientX > startX ? 1 : -1);
+  startX = null;
+};
+$("book").onpointercancel = () => startX = null;
+addEventListener("keydown", e => { if (e.key === "ArrowLeft") turn(1); if (e.key === "ArrowRight") turn(-1); });
+
+$("party").onclick = () => fireworks(6);
+$("replay").onclick = () => { timers.forEach(clearTimeout); timers = []; clearInterval(typing); show("intro"); };
+</script>
+</body>
+</html>
